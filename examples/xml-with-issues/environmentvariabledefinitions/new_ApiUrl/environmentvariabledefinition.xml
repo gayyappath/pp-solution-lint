@@ -1,0 +1,4 @@
+<environmentvariabledefinition schemaname="new_ApiUrl">
+  <defaultvalue>https://example.invalid/api</defaultvalue>
+  <displayname default="ApiUrl" />
+</environmentvariabledefinition>

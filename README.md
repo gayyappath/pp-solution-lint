@@ -12,13 +12,42 @@ It does **not** replace Microsoft's Solution Checker, which analyses solution co
 
 ## Install
 
-Not on PyPI yet. From a clone:
+Not on PyPI yet. Install straight from GitHub (Python 3.10 or newer):
 
 ```bash
-python -m pip install .
+python -m pip install git+https://github.com/gayyappath/pp-solution-lint.git
 ```
 
-Python 3.10 or newer.
+## Try it in 30 seconds
+
+The repo has two small hand-made example folders (not exports of any real solution):
+
+```bash
+git clone https://github.com/gayyappath/pp-solution-lint.git
+cd pp-solution-lint
+pplint check examples/xml-with-issues
+```
+
+```text
+Other/Solution.xml: WARNING PPL013 Solution version '1.0' is not in the documented major.minor.build.revision format, for example 1.0.0.0
+Other/Solution.xml: WARNING PPL014 Solution uses the environment's default publisher. Microsoft recommends your own publisher for solutions you deploy.
+environmentvariabledefinitions/new_ApiUrl/environmentvariabledefinition.xml: INFO PPL010 new_ApiUrl has a default value. ...
+
+layout: xml | 0 error(s), 2 warning(s), 1 info
+```
+
+## Use in GitHub Actions
+
+```yaml
+- uses: actions/checkout@v4
+- uses: gayyappath/pp-solution-lint@main
+  with:
+    path: path/to/unpacked/solution
+    # settings: deploymentSettings.json   (optional, one file per line)
+    # ci: "true"                          (empty settings values become errors)
+```
+
+The action installs `pplint` from the same checkout and runs it. It never signs in or calls a service. Until there is a tagged release, `@main` is the only ref; pin a commit SHA if you want a fixed version.
 
 ## Use
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- GitHub Action wrapper (`action.yml`), with a CI job that runs it on an example folder.
+- Two hand-made example folders under `examples/`, covered by a test so they stay accurate.
+- Issue templates for bugs and rule requests.
+- README: install from GitHub, a 30-second try-it example, and Action usage.
+
 ## 0.2.0 (unreleased)
 - New rules PPL013 (solution version format) and PPL014 (default publisher) for the XML layout, PPL015 (settings entry with no matching environment variable definition).
 - Field names for the XML manifest were checked against unpacked public sample solutions.

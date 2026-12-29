@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml>
+  <SolutionManifest>
+    <UniqueName>SampleSolution</UniqueName>
+    <Version>1.0</Version>
+    <Managed>0</Managed>
+    <Publisher>
+      <UniqueName>DefaultPublisherorg1234</UniqueName>
+      <LocalizedNames>
+        <LocalizedName description="Default Publisher for Sample" languagecode="1033" />
+      </LocalizedNames>
+      <CustomizationPrefix>new</CustomizationPrefix>
+    </Publisher>
+  </SolutionManifest>
+</ImportExportXml>
