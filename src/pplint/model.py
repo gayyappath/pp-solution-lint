@@ -40,6 +40,9 @@ RULES: Dict[str, tuple] = {
     "PPL010": ("info", "Environment variable definition has a default value"),
     "PPL011": ("warning", "Deployment settings file has empty values"),
     "PPL012": ("warning", "Committed environment variable current values"),
+    "PPL013": ("warning", "Solution version not in major.minor.build.revision format (XML layout)"),
+    "PPL014": ("warning", "Solution uses the default publisher (XML layout)"),
+    "PPL015": ("info", "Settings entry matches no environment variable definition"),
 }
 
 # Rules that do nothing unless enabled in the config file.

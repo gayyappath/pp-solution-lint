@@ -1,5 +1,6 @@
 """Rule implementations. Each returns a list of Finding."""
 
+import re
 from pathlib import Path, PurePosixPath
 from typing import Dict, List
 
@@ -175,6 +176,26 @@ def check_env_vars(ctx: Context, include_current_values_rule: bool) -> List[Find
     return out
 
 
+# ---- solution manifest (XML layout) ----------------------------------------
+
+_VERSION_RE = re.compile(r"^\d+\.\d+\.\d+\.\d+$")
+
+
+def check_xml_manifest(ctx: Context) -> List[Finding]:
+    if ctx.layout != "xml":
+        return []
+    m = loader.parse_xml_manifest(ctx)
+    if m is None:
+        return []
+    out: List[Finding] = []
+    if m.version and not _VERSION_RE.match(m.version):
+        out.append(_f("PPL013", "warning", f"Solution version '{m.version[:40]}' is not in the documented major.minor.build.revision format, for example 1.0.0.0", m.path))
+    is_default = m.publisher_unique.lower().startswith("defaultpublisher") or any(n.lower().startswith("default publisher for") for n in m.publisher_names)
+    if is_default:
+        out.append(_f("PPL014", "warning", "Solution uses the environment's default publisher. Microsoft recommends your own publisher for solutions you deploy.", m.path))
+    return out
+
+
 # ---- deployment settings --------------------------------------------------
 
 
@@ -191,6 +212,7 @@ def _empty(v) -> bool:
 
 def check_settings(ctx: Context, severity: str) -> List[Finding]:
     out: List[Finding] = []
+    known_defs = {d.schema.strip().lower() for d in loader.parse_env_defs(ctx) if d.schema.strip()}
     for p in ctx.settings_files:
         shown = loader.rel(ctx.root, p) if str(p).startswith(str(ctx.root)) else str(p)
         try:
@@ -204,6 +226,10 @@ def check_settings(ctx: Context, severity: str) -> List[Finding]:
         for item in _ci_get(data, "EnvironmentVariables") or []:
             if isinstance(item, dict) and _empty(_ci_get(item, "Value")):
                 out.append(_f("PPL011", severity, f"Environment variable {_ci_get(item, 'SchemaName')} has an empty Value", shown))
+            if isinstance(item, dict) and known_defs:
+                sn = _ci_get(item, "SchemaName")
+                if isinstance(sn, str) and sn.strip() and sn.strip().lower() not in known_defs:
+                    out.append(_f("PPL015", "info", f"Settings entry {sn[:80]} matches no environment variable definition in this folder. It may belong to another solution, or the name may be misspelled.", shown))
         for item in _ci_get(data, "ConnectionReferences") or []:
             if isinstance(item, dict) and _empty(_ci_get(item, "ConnectionId")):
                 out.append(_f("PPL011", severity, f"Connection reference {_ci_get(item, 'LogicalName')} has an empty ConnectionId", shown))

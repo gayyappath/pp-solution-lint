@@ -152,6 +152,51 @@ def parse_env_defs(ctx: Context) -> List[EnvDef]:
     return out
 
 
+@dataclass
+class XmlManifest:
+    version: str
+    publisher_unique: str
+    publisher_names: List[str]
+    path: str
+
+
+def parse_xml_manifest(ctx: Context) -> Optional[XmlManifest]:
+    """Read Other/Solution.xml (XML layout). Returns None if absent or unreadable.
+
+    Field names (SolutionManifest/Version, Publisher/UniqueName, Publisher/LocalizedNames)
+    were confirmed against unpacked public sample solutions.
+    """
+    p = ctx.root / "Other" / "Solution.xml"
+    if not p.is_file() or p.is_symlink():
+        return None
+    text = read_text(ctx, p)
+    if text is None:
+        return None
+    try:
+        tree = SafeET.fromstring(text)
+    except Exception as exc:
+        ctx.notes.append(f"could not parse XML {rel(ctx.root, p)}: {type(exc).__name__}")
+        return None
+    manifest = next((el for el in tree.iter() if _local(el.tag) == "solutionmanifest"), None)
+    if manifest is None:
+        return None
+    version = ""
+    publisher_unique = ""
+    publisher_names: List[str] = []
+    for child in manifest:
+        name = _local(child.tag)
+        if name == "version":
+            version = _text(child)
+        elif name == "publisher":
+            for sub in child:
+                sname = _local(sub.tag)
+                if sname == "uniquename":
+                    publisher_unique = _text(sub)
+                elif sname == "localizednames":
+                    publisher_names = [lab.attrib.get("description", "") for lab in sub]
+    return XmlManifest(version=version, publisher_unique=publisher_unique, publisher_names=publisher_names, path=rel(ctx.root, p))
+
+
 def _walk_values(node: Any, path: str, out: List[EnvValue]) -> None:
     if isinstance(node, dict):
         low = {str(k).lower(): v for k, v in node.items()}

@@ -2,7 +2,7 @@
 
 Offline ALM checks for **unpacked Power Platform solution folders**. It reads the files in your repo and fails a build on common mistakes. It needs no sign-in, no tenant and no service call.
 
-> Status: early version (0.1.0). Independent project. Not affiliated with or endorsed by Microsoft.
+> Status: early version (0.2.0). Independent project. Not affiliated with or endorsed by Microsoft.
 
 ## Why
 
@@ -38,7 +38,7 @@ Options: `--settings FILE` (repeatable), `--ci` (empty settings values become er
 | Layout | Detected by | Support |
 |---|---|---|
 | YAML source control format | `solutions/*/solution.yml` | Full |
-| XML (legacy) | `Other/Solution.xml` and `Other/Customizations.xml` | Detection and file-presence checks only |
+| XML (legacy) | `Other/Solution.xml` and `Other/Customizations.xml` | Detection, file-presence checks, solution version and publisher checks, environment variable rules |
 
 ## Rules
 
@@ -57,6 +57,9 @@ Options: `--settings FILE` (repeatable), `--ci` (empty settings values become er
 | PPL010 | info | Environment variable definition has a default value |
 | PPL011 | warning (error with `--ci`) | Deployment settings file has empty `Value` or `ConnectionId` entries |
 | PPL012 | warning, **off by default** | Environment variable current values committed to source control |
+| PPL013 | warning | Solution version is not `major.minor.build.revision` (XML layout) |
+| PPL014 | warning | Solution uses the default publisher (XML layout) |
+| PPL015 | info | Deployment settings entry matches no environment variable definition in the folder |
 
 Each rule's reason and Microsoft Learn source is in [docs/RULES.md](docs/RULES.md).
 
@@ -67,7 +70,8 @@ Create `.pplint.yml` in the solution folder (see `.pplint.example.yml`) to disab
 ## Known limits
 
 - Environment variable files are read tolerantly by their documented column names (`schemaname`, `defaultvalue`, `displayname`, and `schemaname`/`value` in the values JSON). The exact file layout is not fully specified in Microsoft's docs, so please open an issue with an anonymised sample if a file isn't picked up.
-- The legacy XML layout has no field-level rules yet.
+- The legacy XML layout gets only the manifest checks listed below (PPL013, PPL014). Other component types are not inspected.
+- The YAML layout has so far only been tested on hand-built fixtures, because no public sample repo using it was found. Reports from real solutions are welcome.
 - PPL005 is deferred until the `rootcomponents.yml` format is confirmed.
 - Symlinks are never followed and files over 20 MB are skipped, with a note on stderr.
 

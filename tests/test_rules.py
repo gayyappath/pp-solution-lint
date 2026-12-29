@@ -1,7 +1,7 @@
 import json
 import shutil
 
-from conftest import add_env_def, add_env_values, make_xml_solution, make_yaml_solution
+from conftest import add_env_def, add_env_values, make_xml_solution, make_yaml_solution, write_xml_manifest
 
 from pplint.config import Config
 from pplint.engine import run, should_fail
@@ -217,3 +217,58 @@ def test_symlinks_are_not_followed(yaml_root, tmp_path):
     link = yaml_root / "environmentvariabledefinitions"
     link.symlink_to(outside / "environmentvariabledefinitions", target_is_directory=True)
     assert lint(yaml_root).findings == []
+
+
+# ---- XML manifest and settings cross-check ---------------------------------
+
+
+def test_realistic_xml_manifest_is_clean(xml_root):
+    write_xml_manifest(xml_root)
+    assert lint(xml_root).findings == []
+
+
+def test_ppl013_bad_version(xml_root):
+    write_xml_manifest(xml_root, version="1.0")
+    assert ids(lint(xml_root)) == ["PPL013"]
+
+
+def test_ppl013_four_part_version_is_fine(xml_root):
+    write_xml_manifest(xml_root, version="12.34.5.678")
+    assert lint(xml_root).findings == []
+
+
+def test_ppl014_default_publisher_by_unique_name(xml_root):
+    write_xml_manifest(xml_root, publisher_unique="DefaultPublisherorg1234", publisher_label="Anything")
+    assert ids(lint(xml_root)) == ["PPL014"]
+
+
+def test_ppl014_default_publisher_by_display_name(xml_root):
+    write_xml_manifest(xml_root, publisher_unique="x", publisher_label="Default Publisher for Contoso")
+    assert ids(lint(xml_root)) == ["PPL014"]
+
+
+def test_ppl013_ppl014_do_not_run_on_yaml_layout(yaml_root):
+    assert lint(yaml_root).findings == []
+
+
+def test_xml_manifest_with_entity_expansion_is_rejected_safely(xml_root):
+    bomb = '<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;&a;&a;">]><x>&b;</x>'
+    (xml_root / "Other" / "Solution.xml").write_text(bomb, encoding="utf-8")
+    r = lint(xml_root)
+    assert r.findings == []
+    assert any("could not parse" in n for n in r.notes)
+
+
+def test_ppl015_settings_entry_without_definition(yaml_root, tmp_path):
+    add_env_def(yaml_root, "abc_Known")
+    f = tmp_path / "s.json"
+    f.write_text(json.dumps({"EnvironmentVariables": [{"SchemaName": "abc_Known", "Value": "v"}, {"SchemaName": "abc_Typo", "Value": "v"}]}), encoding="utf-8")
+    r = lint(yaml_root, settings=[f])
+    assert ids(r) == ["PPL015"]
+    assert "abc_Typo" in r.findings[0].message
+
+
+def test_ppl015_skipped_when_folder_has_no_definitions(yaml_root, tmp_path):
+    f = tmp_path / "s.json"
+    f.write_text(json.dumps({"EnvironmentVariables": [{"SchemaName": "abc_Any", "Value": "v"}]}), encoding="utf-8")
+    assert lint(yaml_root, settings=[f]).findings == []

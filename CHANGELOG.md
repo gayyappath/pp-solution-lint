@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+- New rules PPL013 (solution version format) and PPL014 (default publisher) for the XML layout, PPL015 (settings entry with no matching environment variable definition).
+- Field names for the XML manifest were checked against unpacked public sample solutions.
+- README states plainly that the YAML layout has only been tested on hand-built fixtures.
+
 ## 0.1.0 (unreleased)
 - First version: `pplint check` and `pplint rules`.
 - Rules PPL000 to PPL004, PPL006 to PPL012. PPL005 is documented but deferred.

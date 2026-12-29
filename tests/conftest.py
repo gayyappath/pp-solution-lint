@@ -31,6 +31,19 @@ def make_xml_solution(root: Path) -> None:
     (other / "Customizations.xml").write_text("<ImportExportXml/>", encoding="utf-8")
 
 
+def write_xml_manifest(root: Path, version: str = "1.0.0.0", publisher_unique: str = "contoso", publisher_label: str = "Contoso") -> None:
+    xml = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        '<ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><SolutionManifest>'
+        "<UniqueName>Sample</UniqueName>"
+        f"<Version>{version}</Version><Managed>0</Managed>"
+        f'<Publisher><UniqueName>{publisher_unique}</UniqueName><LocalizedNames><LocalizedName description="{publisher_label}" languagecode="1033" /></LocalizedNames>'
+        "<CustomizationPrefix>con</CustomizationPrefix></Publisher>"
+        "</SolutionManifest></ImportExportXml>"
+    )
+    (root / "Other" / "Solution.xml").write_text(xml, encoding="utf-8")
+
+
 def add_env_def(root: Path, schema: str, display: str = "", default: str = "") -> None:
     d = root / "environmentvariabledefinitions" / schema
     d.mkdir(parents=True, exist_ok=True)

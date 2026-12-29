@@ -24,6 +24,7 @@ def run(root: Path, settings: Sequence[Path], ci: bool, cfg: Config) -> Result:
     found += rules.check_manifests(ctx)
     found += rules.check_publishers(ctx)
     found += rules.check_component_paths(ctx)
+    found += rules.check_xml_manifest(ctx)
     found += rules.check_env_vars(ctx, include_current_values_rule=cfg.is_enabled("PPL012"))
     found += rules.check_settings(ctx, severity="error" if ci else "warning")
 
