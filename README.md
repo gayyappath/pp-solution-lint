@@ -18,7 +18,7 @@ Not on PyPI yet. From a clone:
 python -m pip install .
 ```
 
-Python 3.9 or newer.
+Python 3.10 or newer.
 
 ## Use
 
