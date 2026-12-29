@@ -1,0 +1,5 @@
+# Copy to .pplint.yml in the solution folder (or pass --config).
+disable: []            # rule IDs to turn off, e.g. [PPL010]
+enable: []             # rule IDs that are off by default, e.g. [PPL012]
+severity: {}           # per-rule level: info | warning | error, e.g. {PPL006: warning}
+fail_on: error         # lowest level that fails the run: info | warning | error
